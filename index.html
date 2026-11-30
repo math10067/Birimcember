@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birim Çember — Sinüs ve Kosinüs Dik İzdüşüm Aracı</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --cos-color: #2563eb;
+      --cos-bg: #eff6ff;
+      --cos-border: #bfdbfe;
+      --sin-color: #e11d48;
+      --sin-bg: #fff1f2;
+      --sin-border: #fecdd3;
+      --angle-color: #7c3aed;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    canvas.interactive-circle {
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas.interactive-circle:active {
+      cursor: grabbing;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #7c3aed;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.35);
+      margin-top: -6px;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #7c3aed;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.35);
+    }
+
+    .focus-pill {
+      transition: all 0.16s ease;
+    }
+
+    .angle-chip {
+      transition: all 0.14s ease;
+    }
+
+    .proj-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .proj-card:hover {
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="8" stroke="#94a3b8" stroke-width="1.75"></circle>
+            <line x1="2" y1="12" x2="22" y2="12" stroke="#60a5fa" stroke-width="1.5"></line>
+            <line x1="12" y1="2" x2="12" y2="22" stroke="#fb7185" stroke-width="1.5"></line>
+            <line x1="12" y1="12" x2="17.66" y2="6.34" stroke="#ffffff" stroke-width="2"></line>
+            <circle cx="17.66" cy="6.34" r="2.2" fill="#ffffff"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">
+            Birim Çemberde Trigonometrik Fonksiyonlar
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">
+            Noktayı çember üzerinde sürükleyin; sinüs, kosinüs izdüşümleri ile tanjant ve kotanjant eksenlerini inceleyin.
+          </p>
+        </div>
+      </div>
+
+      <!-- Projection Focus Mode Pills -->
+      <div class="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80" role="group" aria-label="İzdüşüm Odak Modu">
+        <button id="focus-both" type="button" class="focus-pill px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm">
+          Tümü
+        </button>
+        <button id="focus-cos" type="button" class="focus-pill px-2.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-blue-700">
+          cos
+        </button>
+        <button id="focus-sin" type="button" class="focus-pill px-2.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-rose-700">
+          sin
+        </button>
+        <button id="focus-tan" type="button" class="focus-pill px-2.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-emerald-700">
+          tan
+        </button>
+        <button id="focus-cot" type="button" class="focus-pill px-2.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-amber-700">
+          cot
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Column: Interactive Unit Circle Canvas + Controls -->
+      <section class="lg:col-span-7 flex flex-col gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Top Bar inside Circle Card -->
+          <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-600">
+              <span class="inline-block w-2 h-2 rounded-full bg-violet-600"></span>
+              <span>Çember üzerindeki <strong class="text-slate-900">P</strong> noktasını sürükleyin</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 cursor-pointer select-none">
+                <input id="toggle-tan" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer" />
+                <span>Tanjant (x=1)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 cursor-pointer select-none">
+                <input id="toggle-cot" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-amber-600 cursor-pointer" />
+                <span>Kotanjant (y=1)</span>
+              </label>
+              <span class="hidden sm:inline-block w-px h-3.5 bg-slate-200"></span>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
+                <input id="toggle-triangle" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-violet-600 cursor-pointer" />
+                <span>Dik üçgen</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
+                <input id="toggle-snap" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-violet-600 cursor-pointer" />
+                <span>Özel açılara yapış</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
+                <input id="toggle-grid" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-violet-600 cursor-pointer" />
+                <span>Izgara</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Unit Circle Canvas Wrapper -->
+          <div id="circle-container" class="relative w-full aspect-square max-h-[540px] mx-auto bg-white">
+            <canvas id="unit-circle-canvas" class="interactive-circle block w-full h-full"></canvas>
+          </div>
+
+          <!-- Angle Slider & Playback Controls -->
+          <div class="px-4 sm:px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+              <button id="btn-play" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition shrink-0" aria-label="Animasyonu başlat veya duraklat">
+                <svg id="icon-play" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="6,4 20,12 6,20"></polygon>
+                </svg>
+                <svg id="icon-pause" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                  <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                </svg>
+                <span id="play-label">Oynat</span>
+              </button>
+
+              <div class="flex-1 flex flex-col gap-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-violet-700">Açı (θ)</span>
+                  <span id="slider-angle-readout" class="font-bold text-slate-900 tabular-nums">45° · π/4 rad</span>
+                </div>
+                <input id="angle-slider" type="range" min="0" max="360" step="0.5" value="45" class="w-full" aria-label="Açı değeri (derece)" />
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0" title="Animasyon Hızı">
+                <button type="button" data-speed="0.5" class="speed-btn px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition">0.5×</button>
+                <button type="button" data-speed="1" class="speed-btn px-2 py-1.5 rounded-lg text-xs font-semibold bg-violet-100 text-violet-800 transition">1×</button>
+                <button type="button" data-speed="2" class="speed-btn px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition">2×</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Synchronized Sine & Cosine Wave Graph -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">İzdüşümlerin Açıya Göre Değişimi</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-blue-600">
+                <span class="w-2.5 h-0.5 bg-blue-600 rounded-full inline-block"></span>
+                cos θ
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-rose-600">
+                <span class="w-2.5 h-0.5 bg-rose-600 rounded-full inline-block"></span>
+                sin θ
+              </span>
+              <span id="legend-tan" class="inline-flex items-center gap-1.5 text-emerald-600">
+                <span class="w-2.5 h-0.5 bg-emerald-600 rounded-full inline-block"></span>
+                tan θ
+              </span>
+              <span id="legend-cot" class="inline-flex items-center gap-1.5 text-amber-600">
+                <span class="w-2.5 h-0.5 bg-amber-600 rounded-full inline-block"></span>
+                cot θ
+              </span>
+            </div>
+          </div>
+          <div id="wave-container" class="relative w-full h-44 bg-white">
+            <canvas id="wave-canvas" class="block w-full h-full cursor-pointer"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Coordinate & Projection Inspector -->
+      <aside class="lg:col-span-5 flex flex-col gap-4">
+
+        <!-- Coordinate = Projections Hero Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col gap-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Noktanın Koordinatları</span>
+              <h2 class="text-sm font-semibold text-slate-700 mt-0.5">
+                Birim çemberdeki her nokta izdüşümleriyle tanımlanır
+              </h2>
+            </div>
+            <span id="quadrant-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-violet-50 text-violet-700 border border-violet-200 shrink-0">
+              I. Bölge
+            </span>
+          </div>
+
+          <!-- Big Color-Coded Coordinate Equation -->
+          <div class="rounded-xl bg-slate-900 text-white px-4 py-3.5 flex flex-col items-center justify-center gap-1.5 shadow-inner">
+            <div class="text-xs text-slate-400 font-medium">
+              P( <span class="text-blue-400 font-semibold">x</span> , <span class="text-rose-400 font-semibold">y</span> ) = P( <span class="text-blue-400 font-semibold">cos θ</span> , <span class="text-rose-400 font-semibold">sin θ</span> )
+            </div>
+            <div id="coord-main" class="text-xl sm:text-2xl font-bold tracking-tight tabular-nums flex items-center gap-1 flex-wrap justify-center">
+              <span>P(</span>
+              <span id="coord-x-val" class="text-blue-400">0,707</span>
+              <span class="text-slate-400">;</span>
+              <span id="coord-y-val" class="text-rose-400">0,707</span>
+              <span>)</span>
+            </div>
+            <div id="coord-exact-row" class="text-xs font-medium text-slate-300 tabular-nums">
+              Tam değer: P(<span id="coord-x-exact" class="text-blue-300 font-semibold">√2/2</span>, <span id="coord-y-exact" class="text-rose-300 font-semibold">√2/2</span>)
+            </div>
+          </div>
+
+          <!-- Two Interactive Projection Breakdown Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Cosine Card -->
+            <div id="card-cos" class="proj-card rounded-xl border-2 border-blue-200 bg-blue-50/60 p-3.5 cursor-pointer select-none" title="Kosinüs izdüşümünü vurgulamak için tıklayın">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-blue-700 uppercase tracking-wide">Kosinüs (x)</span>
+                <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">Yatay</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="cos-decimal" class="text-2xl font-bold text-blue-700 tabular-nums">0,707</span>
+                <span id="cos-exact" class="text-xs font-semibold text-blue-600/90 tabular-nums">√2/2</span>
+              </div>
+              <!-- Mini signed bar from -1 to +1 -->
+              <div class="mt-2.5">
+                <div class="relative h-2 bg-blue-200/70 rounded-full overflow-hidden">
+                  <div class="absolute left-1/2 top-0 bottom-0 w-px bg-blue-400"></div>
+                  <div id="cos-bar" class="absolute top-0 bottom-0 bg-blue-600 rounded-full transition-all duration-75" style="left: 50%; width: 35.35%;"></div>
+                </div>
+                <div class="flex justify-between text-[10px] text-blue-600/75 mt-1 tabular-nums">
+                  <span>−1</span>
+                  <span>0</span>
+                  <span>+1</span>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-2 leading-snug">
+                P noktasının <strong>x ekseni</strong> üzerindeki dik izdüşümüdür.
+              </p>
+            </div>
+
+            <!-- Sine Card -->
+            <div id="card-sin" class="proj-card rounded-xl border-2 border-rose-200 bg-rose-50/60 p-3.5 cursor-pointer select-none" title="Sinüs izdüşümünü vurgulamak için tıklayın">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-rose-700 uppercase tracking-wide">Sinüs (y)</span>
+                <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">Dikey</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="sin-decimal" class="text-2xl font-bold text-rose-700 tabular-nums">0,707</span>
+                <span id="sin-exact" class="text-xs font-semibold text-rose-600/90 tabular-nums">√2/2</span>
+              </div>
+              <!-- Mini signed bar from -1 to +1 -->
+              <div class="mt-2.5">
+                <div class="relative h-2 bg-rose-200/70 rounded-full overflow-hidden">
+                  <div class="absolute left-1/2 top-0 bottom-0 w-px bg-rose-400"></div>
+                  <div id="sin-bar" class="absolute top-0 bottom-0 bg-rose-600 rounded-full transition-all duration-75" style="left: 50%; width: 35.35%;"></div>
+                </div>
+                <div class="flex justify-between text-[10px] text-rose-600/75 mt-1 tabular-nums">
+                  <span>−1</span>
+                  <span>0</span>
+                  <span>+1</span>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-2 leading-snug">
+                P noktasının <strong>y ekseni</strong> üzerindeki dik izdüşümüdür.
+              </p>
+            </div>
+          </div>
+
+          <!-- Tangent & Cotangent Breakdown Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Tangent Card -->
+            <div id="card-tan" class="proj-card rounded-xl border-2 border-emerald-200 bg-emerald-50/60 p-3.5 cursor-pointer select-none" title="Tanjant eksenini vurgulamak için tıklayın">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-emerald-700 uppercase tracking-wide">Tanjant (tan θ)</span>
+                <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">x = 1</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="tan-decimal" class="text-2xl font-bold text-emerald-700 tabular-nums">1,000</span>
+                <span id="tan-exact" class="text-xs font-semibold text-emerald-600/90 tabular-nums">= 1</span>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-2 leading-snug">
+                OP doğrusunun <strong>x = 1</strong> teğet doğrusunu kestiği ordinat (<span class="font-medium">sin θ / cos θ</span>).
+              </p>
+            </div>
+
+            <!-- Cotangent Card -->
+            <div id="card-cot" class="proj-card rounded-xl border-2 border-amber-200 bg-amber-50/60 p-3.5 cursor-pointer select-none" title="Kotanjant eksenini vurgulamak için tıklayın">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-700 uppercase tracking-wide">Kotanjant (cot θ)</span>
+                <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">y = 1</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="cot-decimal" class="text-2xl font-bold text-amber-700 tabular-nums">1,000</span>
+                <span id="cot-exact" class="text-xs font-semibold text-amber-600/90 tabular-nums">= 1</span>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-2 leading-snug">
+                OP doğrusunun <strong>y = 1</strong> teğet doğrusunu kestiği apsis (<span class="font-medium">cos θ / sin θ</span>).
+              </p>
+            </div>
+          </div>
+
+          <!-- Dynamic Quadrant & Sign Explanation -->
+          <div id="quadrant-explanation" class="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
+            <strong>I. Bölge (0° – 90°):</strong> Nokta y ekseninin sağında (<span class="text-blue-700 font-semibold">cos θ &gt; 0</span>) ve x ekseninin üstündedir (<span class="text-rose-700 font-semibold">sin θ &gt; 0</span>).
+          </div>
+
+          <!-- Pythagorean Identity Live Check -->
+          <div class="rounded-xl bg-violet-50/70 border border-violet-200/80 px-3.5 py-2.5 flex flex-col gap-1">
+            <div class="flex items-center justify-between text-[11px] font-bold text-violet-800 tracking-wide">
+              <span class="uppercase">Birim Çember Özdeşliği <span class="normal-case">(r = 1)</span></span>
+              <span>cos²θ + sin²θ = 1</span>
+            </div>
+            <div id="pythagoras-readout" class="text-xs text-slate-700 tabular-nums font-medium">
+              (0,707)² + (0,707)² = <span class="text-blue-700 font-semibold">0,500</span> + <span class="text-rose-700 font-semibold">0,500</span> = <span class="text-violet-800 font-bold">1,000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Special Angles Quick Selector -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Özel Açılar</h2>
+            <span class="text-[11px] text-slate-400">Hızlı geçiş için tıklayın</span>
+          </div>
+          <div id="special-angles-grid" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-4 gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+          <p class="text-[11px] text-slate-400 leading-snug pt-1 border-t border-slate-100">
+            İpucu: Klavyede <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono text-[10px]">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono text-[10px]">→</kbd> ile 1° (Shift ile 15°), <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono text-[10px]">Boşluk</kbd> ile animasyonu kontrol edebilirsiniz.
+          </p>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      // Special angles metadata with exact trigonometric values
+      const SPECIAL_ANGLES = [
+        { deg: 0,   rad: '0',     cos: '1',      sin: '0',      tan: '0',        cot: 'Tanımsız' },
+        { deg: 30,  rad: 'π/6',   cos: '√3/2',   sin: '1/2',    tan: '√3/3',     cot: '√3' },
+        { deg: 45,  rad: 'π/4',   cos: '√2/2',   sin: '√2/2',   tan: '1',        cot: '1' },
+        { deg: 60,  rad: 'π/3',   cos: '1/2',    sin: '√3/2',   tan: '√3',       cot: '√3/3' },
+        { deg: 90,  rad: 'π/2',   cos: '0',      sin: '1',      tan: 'Tanımsız', cot: '0' },
+        { deg: 120, rad: '2π/3',  cos: '−1/2',   sin: '√3/2',   tan: '−√3',      cot: '−√3/3' },
+        { deg: 135, rad: '3π/4',  cos: '−√2/2',  sin: '√2/2',   tan: '−1',       cot: '−1' },
+        { deg: 150, rad: '5π/6',  cos: '−√3/2',  sin: '1/2',    tan: '−√3/3',    cot: '−√3' },
+        { deg: 180, rad: 'π',     cos: '−1',     sin: '0',      tan: '0',        cot: 'Tanımsız' },
+        { deg: 210, rad: '7π/6',  cos: '−√3/2',  sin: '−1/2',   tan: '√3/3',     cot: '√3' },
+        { deg: 225, rad: '5π/4',  cos: '−√2/2',  sin: '−√2/2',  tan: '1',        cot: '1' },
+        { deg: 240, rad: '4π/3',  cos: '−1/2',   sin: '−√3/2',  tan: '√3',       cot: '√3/3' },
+        { deg: 270, rad: '3π/2',  cos: '0',      sin: '−1',     tan: 'Tanımsız', cot: '0' },
+        { deg: 300, rad: '5π/3',  cos: '1/2',    sin: '−√3/2',  tan: '−√3',      cot: '−√3/3' },
+        { deg: 315, rad: '7π/4',  cos: '√2/2',   sin: '−√2/2',  tan: '−1',       cot: '−1' },
+        { deg: 330, rad: '11π/6', cos: '√3/2',   sin: '−1/2',   tan: '−√3/3',    cot: '−√3' },
+      ];
+
+      // Application state
+      const state = {
+        angleDeg: 45,
+        focus: 'both',        // 'both' | 'cos' | 'sin' | 'tan' | 'cot'
+        hoverAxis: null,      // null | 'cos' | 'sin' | 'tan' | 'cot'
+        showTan: true,
+        showCot: true,
+        showTriangle: true,
+        snapSpecial: true,
+        showGrid: true,
+        isPlaying: false,
+        speed: 1,
+        isDragging: false,
+        lastTimestamp: null,
+        rafId: null,
+      };
+
+      // DOM elements
+      const circleCanvas = document.getElementById('unit-circle-canvas');
+      const circleContainer = document.getElementById('circle-container');
+      const circleCtx = circleCanvas.getContext('2d');
+
+      const waveCanvas = document.getElementById('wave-canvas');
+      const waveContainer = document.getElementById('wave-container');
+      const waveCtx = waveCanvas.getContext('2d');
+
+      const angleSlider = document.getElementById('angle-slider');
+      const sliderAngleReadout = document.getElementById('slider-angle-readout');
+
+      const btnPlay = document.getElementById('btn-play');
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const playLabel = document.getElementById('play-label');
+      const speedButtons = document.querySelectorAll('.speed-btn');
+
+      const focusBothBtn = document.getElementById('focus-both');
+      const focusCosBtn = document.getElementById('focus-cos');
+      const focusSinBtn = document.getElementById('focus-sin');
+      const focusTanBtn = document.getElementById('focus-tan');
+      const focusCotBtn = document.getElementById('focus-cot');
+
+      const toggleTan = document.getElementById('toggle-tan');
+      const toggleCot = document.getElementById('toggle-cot');
+      const toggleTriangle = document.getElementById('toggle-triangle');
+      const toggleSnap = document.getElementById('toggle-snap');
+      const toggleGrid = document.getElementById('toggle-grid');
+
+      const legendTan = document.getElementById('legend-tan');
+      const legendCot = document.getElementById('legend-cot');
+
+      const cardCos = document.getElementById('card-cos');
+      const cardSin = document.getElementById('card-sin');
+      const cardTan = document.getElementById('card-tan');
+      const cardCot = document.getElementById('card-cot');
+
+      const tanDecimalEl = document.getElementById('tan-decimal');
+      const tanExactEl = document.getElementById('tan-exact');
+      const cotDecimalEl = document.getElementById('cot-decimal');
+      const cotExactEl = document.getElementById('cot-exact');
+
+      const coordXVal = document.getElementById('coord-x-val');
+      const coordYVal = document.getElementById('coord-y-val');
+      const coordExactRow = document.getElementById('coord-exact-row');
+      const coordXExact = document.getElementById('coord-x-exact');
+      const coordYExact = document.getElementById('coord-y-exact');
+
+      const cosDecimalEl = document.getElementById('cos-decimal');
+      const cosExactEl = document.getElementById('cos-exact');
+      const cosBarEl = document.getElementById('cos-bar');
+
+      const sinDecimalEl = document.getElementById('sin-decimal');
+      const sinExactEl = document.getElementById('sin-exact');
+      const sinBarEl = document.getElementById('sin-bar');
+
+      const quadrantBadge = document.getElementById('quadrant-badge');
+      const quadrantExplanation = document.getElementById('quadrant-explanation');
+      const pythagorasReadout = document.getElementById('pythagoras-readout');
+      const specialAnglesGrid = document.getElementById('special-angles-grid');
+
+      // Geometry cache for hit testing on circle canvas
+      let circleGeom = { cx: 200, cy: 200, R: 140, width: 400, height: 400 };
+      let waveGeom = { padLeft: 38, padRight: 18, padTop: 18, padBottom: 26, width: 400, height: 176 };
+
+      // Helpers
+      function normalizeDeg(deg) {
+        let d = deg % 360;
+        if (d < 0) d += 360;
+        if (Math.abs(d - 360) < 1e-6) d = 0;
+        return d;
+      }
+
+      function cleanZero(val) {
+        return Math.abs(val) < 1e-9 ? 0 : val;
+      }
+
+      function formatTR(val, decimals = 3) {
+        const clean = cleanZero(val);
+        const sign = clean < 0 ? '−' : '';
+        return sign + Math.abs(clean).toFixed(decimals).replace('.', ',');
+      }
+
+      function findSpecialAngle(deg) {
+        const norm = normalizeDeg(deg);
+        for (const item of SPECIAL_ANGLES) {
+          if (Math.abs(norm - item.deg) < 0.05) return item;
+        }
+        if (Math.abs(deg - 360) < 0.05) {
+          return { deg: 360, rad: '2π', cos: '1', sin: '0', tan: '0', cot: 'Tanımsız' };
+        }
+        return null;
+      }
+
+      function formatRadians(deg) {
+        const sp = findSpecialAngle(deg);
+        if (sp) return `${sp.rad} rad`;
+        const radVal = (deg * Math.PI) / 180;
+        return `${radVal.toFixed(2).replace('.', ',')} rad`;
+      }
+
+      function getQuadrantInfo(deg) {
+        const norm = normalizeDeg(deg);
+        if (Math.abs(norm - 0) < 0.05 || Math.abs(deg - 360) < 0.05) {
+          return {
+            badge: '+x Ekseni',
+            html: '<strong>Pozitif x ekseni (0° / 360°):</strong> Nokta doğrudan kosinüs ekseninin sağ ucundadır; yatay izdüşüm <span class="text-blue-700 font-semibold">cos θ = 1</span>, dikey izdüşüm <span class="text-rose-700 font-semibold">sin θ = 0</span> olur.'
+          };
+        }
+        if (Math.abs(norm - 90) < 0.05) {
+          return {
+            badge: '+y Ekseni',
+            html: '<strong>Pozitif y ekseni (90°):</strong> Nokta doğrudan sinüs ekseninin üst ucundadır; yatay izdüşüm <span class="text-blue-700 font-semibold">cos θ = 0</span>, dikey izdüşüm <span class="text-rose-700 font-semibold">sin θ = 1</span> olur.'
+          };
+        }
+        if (Math.abs(norm - 180) < 0.05) {
+          return {
+            badge: '−x Ekseni',
+            html: '<strong>Negatif x ekseni (180°):</strong> Nokta kosinüs ekseninin sol ucundadır; yatay izdüşüm <span class="text-blue-700 font-semibold">cos θ = −1</span>, dikey izdüşüm <span class="text-rose-700 font-semibold">sin θ = 0</span> olur.'
+          };
+        }
+        if (Math.abs(norm - 270) < 0.05) {
+          return {
+            badge: '−y Ekseni',
+            html: '<strong>Negatif y ekseni (270°):</strong> Nokta sinüs ekseninin alt ucundadır; yatay izdüşüm <span class="text-blue-700 font-semibold">cos θ = 0</span>, dikey izdüşüm <span class="text-rose-700 font-semibold">sin θ = −1</span> olur.'
+          };
+        }
+        if (norm > 0 && norm < 90) {
+          return {
+            badge: 'I. Bölge',
+            html: '<strong>I. Bölge (0° – 90°):</strong> Nokta y ekseninin sağında (<span class="text-blue-700 font-semibold">cos θ &gt; 0</span>) ve x ekseninin üstündedir (<span class="text-rose-700 font-semibold">sin θ &gt; 0</span>).'
+          };
+        }
+        if (norm > 90 && norm < 180) {
+          return {
+            badge: 'II. Bölge',
+            html: '<strong>II. Bölge (90° – 180°):</strong> Nokta y ekseninin solunda (<span class="text-blue-700 font-semibold">cos θ &lt; 0</span>) ve x ekseninin üstündedir (<span class="text-rose-700 font-semibold">sin θ &gt; 0</span>).'
+          };
+        }
+        if (norm > 180 && norm < 270) {
+          return {
+            badge: 'III. Bölge',
+            html: '<strong>III. Bölge (180° – 270°):</strong> Nokta hem y ekseninin solunda (<span class="text-blue-700 font-semibold">cos θ &lt; 0</span>) hem de x ekseninin altındadır (<span class="text-rose-700 font-semibold">sin θ &lt; 0</span>).'
+          };
+        }
+        return {
+          badge: 'IV. Bölge',
+          html: '<strong>IV. Bölge (270° – 360°):</strong> Nokta y ekseninin sağında (<span class="text-blue-700 font-semibold">cos θ &gt; 0</span>) ve x ekseninin altındadır (<span class="text-rose-700 font-semibold">sin θ &lt; 0</span>).'
+        };
+      }
+
+      // Build Special Angle Buttons
+      function initSpecialAngles() {
+        specialAnglesGrid.innerHTML = '';
+        SPECIAL_ANGLES.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.deg = String(item.deg);
+          btn.className = 'angle-chip flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-violet-50 hover:border-violet-300 text-slate-700';
+          btn.innerHTML = `
+            <span class="text-xs font-bold tabular-nums leading-tight">${item.deg}°</span>
+            <span class="text-[10px] text-slate-400 font-medium leading-tight">${item.rad}</span>
+          `;
+          btn.addEventListener('click', () => {
+            stopAnimation();
+            state.angleDeg = item.deg;
+            renderAll();
+          });
+          specialAnglesGrid.appendChild(btn);
+        });
+      }
+
+      // Resize Canvases for crisp Retina rendering
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const cRect = circleContainer.getBoundingClientRect();
+        const cw = Math.max(240, Math.floor(cRect.width));
+        const ch = Math.max(240, Math.floor(cRect.height));
+        circleCanvas.width = Math.floor(cw * dpr);
+        circleCanvas.height = Math.floor(ch * dpr);
+        circleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const R = Math.min(cw, ch) * 0.31;
+        circleGeom = { cx: cw / 2, cy: ch / 2, R, width: cw, height: ch };
+
+        const wRect = waveContainer.getBoundingClientRect();
+        const ww = Math.max(240, Math.floor(wRect.width));
+        const wh = Math.max(140, Math.floor(wRect.height));
+        waveCanvas.width = Math.floor(ww * dpr);
+        waveCanvas.height = Math.floor(wh * dpr);
+        waveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        waveGeom = { padLeft: 40, padRight: 18, padTop: 18, padBottom: 26, width: ww, height: wh };
+
+        renderAll();
+      }
+
+      // Draw rounded pill label on canvas
+      function drawLabelPill(ctx, text, x, y, bgColor, textColor, borderColor = null, fontSize = 12) {
+        ctx.save();
+        ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
+        const metrics = ctx.measureText(text);
+        const padX = 8;
+        const boxW = metrics.width + padX * 2;
+        const boxH = fontSize + 10;
+        const bx = x - boxW / 2;
+        const by = y - boxH / 2;
+        const r = 7;
+
+        ctx.beginPath();
+        ctx.roundRect(bx, by, boxW, boxH, r);
+        ctx.fillStyle = bgColor;
+        ctx.fill();
+        if (borderColor) {
+          ctx.strokeStyle = borderColor;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+        }
+        ctx.fillStyle = textColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 0.5);
+        ctx.restore();
+      }
+
+      // Draw Unit Circle Canvas
+      function drawUnitCircle() {
+        const ctx = circleCtx;
+        const { cx, cy, R, width, height } = circleGeom;
+        ctx.clearRect(0, 0, width, height);
+
+        const rad = (state.angleDeg * Math.PI) / 180;
+        const cosVal = cleanZero(Math.cos(rad));
+        const sinVal = cleanZero(Math.sin(rad));
+
+        const px = cx + cosVal * R;
+        const py = cy - sinVal * R;
+
+        const activeFocus = state.hoverAxis || state.focus;
+        const cosAlpha = (activeFocus === 'both' || activeFocus === 'cos') ? 1 : 0.22;
+        const sinAlpha = (activeFocus === 'both' || activeFocus === 'sin') ? 1 : 0.22;
+        const tanAlpha = (activeFocus === 'both' || activeFocus === 'tan') ? 1 : 0.22;
+        const cotAlpha = (activeFocus === 'both' || activeFocus === 'cot') ? 1 : 0.22;
+        const cosEmphasis = activeFocus === 'cos';
+        const sinEmphasis = activeFocus === 'sin';
+        const tanEmphasis = activeFocus === 'tan';
+        const cotEmphasis = activeFocus === 'cot';
+
+        // 1. Subtle coordinate grid
+        if (state.showGrid) {
+          ctx.save();
+          ctx.strokeStyle = '#f1f5f9';
+          ctx.lineWidth = 1;
+          const step = R / 2;
+          for (let k = -3; k <= 3; k++) {
+            if (k === 0) continue;
+            const gx = cx + k * step;
+            const gy = cy + k * step;
+            ctx.beginPath();
+            ctx.moveTo(gx, 12);
+            ctx.lineTo(gx, height - 12);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(12, gy);
+            ctx.lineTo(width - 12, gy);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 2. Quadrant Roman numerals (very subtle background)
+        ctx.save();
+        ctx.font = '700 13px Inter, system-ui, sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const qOff = R * 0.78;
+        ctx.fillText('I', cx + qOff, cy - qOff);
+        ctx.fillText('II', cx - qOff, cy - qOff);
+        ctx.fillText('III', cx - qOff, cy + qOff);
+        ctx.fillText('IV', cx + qOff, cy + qOff);
+        ctx.restore();
+
+        // 3. Main Axes (Kosinüs = x, Sinüs = y)
+        const axisExt = R * 1.24;
+        ctx.save();
+        // x-axis (Kosinüs)
+        ctx.strokeStyle = activeFocus === 'cos' ? '#93c5fd' : '#cbd5e1';
+        ctx.lineWidth = activeFocus === 'cos' ? 2 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - axisExt, cy);
+        ctx.lineTo(cx + axisExt, cy);
+        ctx.stroke();
+
+        // x-axis arrow
+        ctx.fillStyle = activeFocus === 'cos' ? '#2563eb' : '#94a3b8';
+        ctx.beginPath();
+        ctx.moveTo(cx + axisExt + 6, cy);
+        ctx.lineTo(cx + axisExt - 2, cy - 4);
+        ctx.lineTo(cx + axisExt - 2, cy + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // y-axis (Sinüs)
+        ctx.strokeStyle = activeFocus === 'sin' ? '#fda4af' : '#cbd5e1';
+        ctx.lineWidth = activeFocus === 'sin' ? 2 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + axisExt);
+        ctx.lineTo(cx, cy - axisExt);
+        ctx.stroke();
+
+        // y-axis arrow
+        ctx.fillStyle = activeFocus === 'sin' ? '#e11d48' : '#94a3b8';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - axisExt - 6);
+        ctx.lineTo(cx - 4, cy - axisExt + 2);
+        ctx.lineTo(cx + 4, cy - axisExt + 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Axis titles
+        ctx.font = '700 12px Inter, system-ui, sans-serif';
+        ctx.fillStyle = activeFocus === 'sin' ? '#94a3b8' : '#2563eb';
+        ctx.textBaseline = 'bottom';
+        const cosLabelW = ctx.measureText('Kosinüs (x)').width;
+        if (cx + R + 12 + cosLabelW <= width - 8) {
+          ctx.textAlign = 'left';
+          ctx.fillText('Kosinüs (x)', cx + R + 12, cy - 8);
+        } else {
+          ctx.textAlign = 'right';
+          ctx.fillText('Kosinüs (x)', width - 8, cy - 10);
+        }
+
+        ctx.fillStyle = activeFocus === 'cos' ? '#94a3b8' : '#e11d48';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Sinüs (y)', cx + 10, Math.max(8, cy - axisExt - 6));
+
+        // Unit ticks (+1, -1)
+        ctx.font = '600 11px Inter, system-ui, sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('1', cx + R + 10, cy + 6);
+        ctx.fillText('−1', cx - R - 12, cy + 6);
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('1', cx - 8, cy - R - 10);
+        ctx.fillText('−1', cx - 8, cy + R + 10);
+        ctx.restore();
+
+        // 4. Unit Circle Outline + Special Angle Ticks
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Small ticks on unit circle for special angles
+        SPECIAL_ANGLES.forEach((sp) => {
+          const a = (sp.deg * Math.PI) / 180;
+          const x1 = cx + Math.cos(a) * (R - 3);
+          const y1 = cy - Math.sin(a) * (R - 3);
+          const x2 = cx + Math.cos(a) * (R + 3);
+          const y2 = cy - Math.sin(a) * (R + 3);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // 5. Optional Right Triangle Fill
+        if (state.showTriangle && Math.abs(cosVal) > 0.01 && Math.abs(sinVal) > 0.01) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(px, cy);
+          ctx.lineTo(px, py);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(124, 58, 237, 0.08)';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 6. Angle Sector & Arc (counterclockwise from +x)
+        const normDeg = normalizeDeg(state.angleDeg);
+        const arcR = Math.min(34, R * 0.24);
+        if (normDeg > 0.5 || Math.abs(state.angleDeg - 360) < 0.05) {
+          const endAngle = Math.abs(state.angleDeg - 360) < 0.05 ? -Math.PI * 2 : -rad;
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, arcR, 0, endAngle, true);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(124, 58, 237, 0.14)';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, arcR, 0, endAngle, true);
+          ctx.strokeStyle = '#7c3aed';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Theta label near midpoint of arc
+          const midRad = (Math.abs(state.angleDeg - 360) < 0.05 ? Math.PI : rad / 2);
+          const tx = cx + Math.cos(midRad) * (arcR + 13);
+          const ty = cy - Math.sin(midRad) * (arcR + 13);
+          ctx.font = '700 12px Inter, system-ui, sans-serif';
+          ctx.fillStyle = '#6d28d9';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('θ', tx, ty);
+          ctx.restore();
+        }
+
+        // 7. Orthogonal Projection Drop Lines (Dik İzdüşüm Doğruları)
+        const rightAngleSize = 9;
+
+        // Vertical drop line from P to x-axis (defines cos θ on x-axis, height = sin θ)
+        ctx.save();
+        ctx.globalAlpha = cosAlpha;
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = cosEmphasis ? 2.4 : 1.75;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px, cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 90° Right-angle square on x-axis
+        if (Math.abs(cosVal) > 0.09 && Math.abs(sinVal) > 0.09) {
+          const dx = cosVal > 0 ? -rightAngleSize : rightAngleSize;
+          const dy = sinVal > 0 ? -rightAngleSize : rightAngleSize;
+          ctx.strokeStyle = '#2563eb';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(px + dx, cy);
+          ctx.lineTo(px + dx, cy + dy);
+          ctx.lineTo(px, cy + dy);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Horizontal drop line from P to y-axis (defines sin θ on y-axis)
+        ctx.save();
+        ctx.globalAlpha = sinAlpha;
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = sinEmphasis ? 2.4 : 1.75;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(cx, py);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 90° Right-angle square on y-axis
+        if (Math.abs(cosVal) > 0.09 && Math.abs(sinVal) > 0.09) {
+          const dx = cosVal > 0 ? rightAngleSize : -rightAngleSize;
+          const dy = sinVal > 0 ? rightAngleSize : -rightAngleSize;
+          ctx.strokeStyle = '#e11d48';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(cx, py + dy);
+          ctx.lineTo(cx + dx, py + dy);
+          ctx.lineTo(cx + dx, py);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 8. Highlighted Projection Segments ON the Axes
+        // Cosine segment on x-axis: (0,0) -> (cos θ, 0)
+        ctx.save();
+        ctx.globalAlpha = cosAlpha;
+        if (cosEmphasis) {
+          ctx.strokeStyle = 'rgba(37, 99, 235, 0.22)';
+          ctx.lineWidth = 12;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(px, cy);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = cosEmphasis ? 6 : 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, cy);
+        ctx.stroke();
+
+        // Projection foot dot Px on x-axis
+        ctx.beginPath();
+        ctx.arc(px, cy, cosEmphasis ? 6.5 : 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#2563eb';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.restore();
+
+        // Sine segment on y-axis: (0,0) -> (0, sin θ)
+        ctx.save();
+        ctx.globalAlpha = sinAlpha;
+        if (sinEmphasis) {
+          ctx.strokeStyle = 'rgba(225, 29, 72, 0.22)';
+          ctx.lineWidth = 12;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx, py);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = sinEmphasis ? 6 : 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx, py);
+        ctx.stroke();
+
+        // Projection foot dot Py on y-axis
+        ctx.beginPath();
+        ctx.arc(cx, py, sinEmphasis ? 6.5 : 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#e11d48';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.restore();
+
+        // 8b. Tangent Axis (x = 1) & Tangent Segment
+        if (state.showTan) {
+          const tanX = cx + R;
+          const tanDefined = Math.abs(cosVal) > 1e-4;
+          const tanVal = tanDefined ? sinVal / cosVal : null;
+
+          ctx.save();
+          ctx.globalAlpha = tanAlpha;
+
+          // Tangent axis line x = 1
+          ctx.strokeStyle = tanEmphasis ? '#34d399' : '#a7f3d0';
+          ctx.lineWidth = tanEmphasis ? 2 : 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(tanX, 18);
+          ctx.lineTo(tanX, height - 18);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Tangent axis label at bottom
+          ctx.font = '700 11px Inter, system-ui, sans-serif';
+          ctx.fillStyle = '#059669';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText('Tanjant (x=1)', Math.min(width - 42, tanX), height - 16);
+
+          if (tanDefined) {
+            const rawTy = cy - tanVal * R;
+            const clampedTy = Math.max(20, Math.min(height - 20, rawTy));
+            const isClipped = Math.abs(rawTy - clampedTy) > 1;
+
+            // Extension line from origin through P to T(1, tan θ)
+            ctx.strokeStyle = 'rgba(5, 150, 105, 0.55)';
+            ctx.lineWidth = tanEmphasis ? 2 : 1.5;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            if (isClipped) {
+              // Ray from origin to clipped point along line y = tanVal * x
+              const edgeY = rawTy < 20 ? 20 : height - 20;
+              const tScale = (cy - edgeY) / (tanVal * R);
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(cx + tScale * R, edgeY);
+            } else {
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(tanX, rawTy);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Highlighted tangent segment on x = 1 from (1, 0) to (1, tan θ)
+            if (tanEmphasis) {
+              ctx.strokeStyle = 'rgba(5, 150, 105, 0.22)';
+              ctx.lineWidth = 11;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(tanX, cy);
+              ctx.lineTo(tanX, clampedTy);
+              ctx.stroke();
+            }
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = tanEmphasis ? 5.5 : 4.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(tanX, cy);
+            ctx.lineTo(tanX, clampedTy);
+            ctx.stroke();
+
+            if (!isClipped) {
+              // Intersection dot T(1, tan θ)
+              ctx.beginPath();
+              ctx.arc(tanX, rawTy, tanEmphasis ? 6 : 5, 0, Math.PI * 2);
+              ctx.fillStyle = '#059669';
+              ctx.fill();
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = '#ffffff';
+              ctx.stroke();
+            } else {
+              // Arrowhead indicating value extends off canvas
+              const dir = rawTy < 20 ? -1 : 1;
+              ctx.fillStyle = '#059669';
+              ctx.beginPath();
+              ctx.moveTo(tanX, clampedTy + dir * 4);
+              ctx.lineTo(tanX - 5, clampedTy - dir * 5);
+              ctx.lineTo(tanX + 5, clampedTy - dir * 5);
+              ctx.closePath();
+              ctx.fill();
+            }
+
+            // Tangent value pill placed neatly to the right of x=1
+            if (Math.abs(tanVal) > 0.12) {
+              const midTy = (cy + clampedTy) / 2;
+              const pillX = Math.min(width - 48, tanX + 46);
+              const valStr = Math.abs(tanVal) > 99 ? (tanVal > 0 ? '+∞' : '−∞') : formatTR(tanVal, 2);
+              drawLabelPill(ctx, `tan = ${valStr}`, pillX, midTy, '#ecfdf5', '#047857', '#6ee7b7', 10.5);
+            }
+          }
+          ctx.restore();
+        }
+
+        // 8c. Cotangent Axis (y = 1) & Cotangent Segment
+        if (state.showCot) {
+          const cotY = cy - R;
+          const cotDefined = Math.abs(sinVal) > 1e-4;
+          const cotVal = cotDefined ? cosVal / sinVal : null;
+
+          ctx.save();
+          ctx.globalAlpha = cotAlpha;
+
+          // Cotangent axis line y = 1
+          ctx.strokeStyle = cotEmphasis ? '#fbbf24' : '#fde68a';
+          ctx.lineWidth = cotEmphasis ? 2 : 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(18, cotY);
+          ctx.lineTo(width - 18, cotY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Cotangent axis label at left
+          ctx.font = '700 11px Inter, system-ui, sans-serif';
+          ctx.fillStyle = '#d97706';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('Kotanjant (y=1)', 14, cotY - 5);
+
+          if (cotDefined) {
+            const rawKx = cx + cotVal * R;
+            const clampedKx = Math.max(20, Math.min(width - 20, rawKx));
+            const isClipped = Math.abs(rawKx - clampedKx) > 1;
+
+            // Extension line from origin through P to K(cot θ, 1)
+            ctx.strokeStyle = 'rgba(217, 119, 6, 0.55)';
+            ctx.lineWidth = cotEmphasis ? 2 : 1.5;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            if (isClipped) {
+              const edgeX = rawKx < 20 ? 20 : width - 20;
+              const tScale = (edgeX - cx) / (cotVal * R);
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(edgeX, cy - tScale * R);
+            } else {
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(rawKx, cotY);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Highlighted cotangent segment on y = 1 from (0, 1) to (cot θ, 1)
+            if (cotEmphasis) {
+              ctx.strokeStyle = 'rgba(217, 119, 6, 0.22)';
+              ctx.lineWidth = 11;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(cx, cotY);
+              ctx.lineTo(clampedKx, cotY);
+              ctx.stroke();
+            }
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = cotEmphasis ? 5.5 : 4.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx, cotY);
+            ctx.lineTo(clampedKx, cotY);
+            ctx.stroke();
+
+            if (!isClipped) {
+              // Intersection dot K(cot θ, 1)
+              ctx.beginPath();
+              ctx.arc(rawKx, cotY, cotEmphasis ? 6 : 5, 0, Math.PI * 2);
+              ctx.fillStyle = '#d97706';
+              ctx.fill();
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = '#ffffff';
+              ctx.stroke();
+            } else {
+              const dir = rawKx < 20 ? -1 : 1;
+              ctx.fillStyle = '#d97706';
+              ctx.beginPath();
+              ctx.moveTo(clampedKx + dir * 4, cotY);
+              ctx.lineTo(clampedKx - dir * 5, cotY - 5);
+              ctx.lineTo(clampedKx - dir * 5, cotY + 5);
+              ctx.closePath();
+              ctx.fill();
+            }
+
+            // Cotangent value pill placed neatly above y=1
+            if (Math.abs(cotVal) > 0.12) {
+              const midKx = (cx + clampedKx) / 2;
+              const pillY = Math.max(16, cotY - 18);
+              const valStr = Math.abs(cotVal) > 99 ? (cotVal > 0 ? '+∞' : '−∞') : formatTR(cotVal, 2);
+              drawLabelPill(ctx, `cot = ${valStr}`, midKx, pillY, '#fffbeb', '#b45309', '#fcd34d', 10.5);
+            }
+          }
+          ctx.restore();
+        }
+
+        // 9. Radius Vector OP (r = 1)
+        ctx.save();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        // Origin dot
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.restore();
+
+        // 10. Projection Value Pills on the Axes (smart placement to avoid overlap)
+        if (Math.abs(cosVal) > 0.14) {
+          ctx.save();
+          ctx.globalAlpha = cosAlpha;
+          const labelX = (cx + px) / 2;
+          const labelY = sinVal >= 0 ? cy + 20 : cy - 20;
+          drawLabelPill(ctx, `cos θ = ${formatTR(cosVal, 2)}`, labelX, labelY, '#eff6ff', '#1d4ed8', '#93c5fd', 11);
+          ctx.restore();
+        }
+
+        if (Math.abs(sinVal) > 0.14) {
+          ctx.save();
+          ctx.globalAlpha = sinAlpha;
+          const labelY = (cy + py) / 2;
+          const labelX = cosVal >= 0 ? cx - 48 : cx + 48;
+          drawLabelPill(ctx, `sin θ = ${formatTR(sinVal, 2)}`, labelX, labelY, '#fff1f2', '#be123c', '#fda4af', 11);
+          ctx.restore();
+        }
+
+        // 11. Draggable Point P on Unit Circle
+        ctx.save();
+        // Outer halo
+        ctx.beginPath();
+        ctx.arc(px, py, state.isDragging ? 14 : 11, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+        ctx.fill();
+
+        // Main point dot
+        ctx.beginPath();
+        ctx.arc(px, py, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Coordinate callout next to P
+        const sp = findSpecialAngle(state.angleDeg);
+        const pLabelText = sp
+          ? `P(${sp.cos}, ${sp.sin})`
+          : `P(${formatTR(cosVal, 2)} ; ${formatTR(sinVal, 2)})`;
+
+        const offsetDist = 30;
+        let lx = px + cosVal * offsetDist;
+        let ly = py - sinVal * offsetDist;
+
+        // Clamp inside canvas bounds
+        lx = Math.max(58, Math.min(width - 58, lx));
+        ly = Math.max(18, Math.min(height - 18, ly));
+
+        drawLabelPill(ctx, pLabelText, lx, ly, '#0f172a', '#ffffff', '#334155', 11.5);
+        ctx.restore();
+      }
+
+      // Draw Synchronized Sine & Cosine Wave Canvas
+      function drawWaveGraph() {
+        const ctx = waveCtx;
+        const { padLeft, padRight, padTop, padBottom, width, height } = waveGeom;
+        ctx.clearRect(0, 0, width, height);
+
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+        const midY = padTop + plotH / 2;
+        const amp = plotH * 0.44;
+
+        const degToX = (d) => padLeft + (d / 360) * plotW;
+        const valToY = (v) => midY - v * amp;
+
+        const activeFocus = state.hoverAxis || state.focus;
+        const cosAlpha = (activeFocus === 'both' || activeFocus === 'cos') ? 1 : 0.2;
+        const sinAlpha = (activeFocus === 'both' || activeFocus === 'sin') ? 1 : 0.2;
+        const tanAlpha = (activeFocus === 'both' || activeFocus === 'tan') ? 1 : 0.2;
+        const cotAlpha = (activeFocus === 'both' || activeFocus === 'cot') ? 1 : 0.2;
+
+        // Grid lines
+        ctx.save();
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        [1, 0, -1].forEach((v) => {
+          const y = valToY(v);
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(width - padRight, y);
+          ctx.strokeStyle = v === 0 ? '#cbd5e1' : '#f1f5f9';
+          ctx.stroke();
+
+          ctx.font = '600 10px Inter, system-ui, sans-serif';
+          ctx.fillStyle = '#94a3b8';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(v === -1 ? '−1' : String(v), padLeft - 8, y);
+        });
+
+        [0, 90, 180, 270, 360].forEach((d) => {
+          const x = degToX(d);
+          ctx.beginPath();
+          ctx.moveTo(x, padTop);
+          ctx.lineTo(x, height - padBottom);
+          ctx.strokeStyle = d === 0 ? '#cbd5e1' : '#f1f5f9';
+          ctx.stroke();
+
+          ctx.font = '600 10px Inter, system-ui, sans-serif';
+          ctx.fillStyle = '#64748b';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`${d}°`, x, height - padBottom + 6);
+        });
+        ctx.restore();
+
+        // Cosine Curve
+        ctx.save();
+        ctx.globalAlpha = cosAlpha;
+        ctx.beginPath();
+        for (let d = 0; d <= 360; d += 2) {
+          const x = degToX(d);
+          const y = valToY(Math.cos((d * Math.PI) / 180));
+          if (d === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = activeFocus === 'cos' ? 2.8 : 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Sine Curve
+        ctx.save();
+        ctx.globalAlpha = sinAlpha;
+        ctx.beginPath();
+        for (let d = 0; d <= 360; d += 2) {
+          const x = degToX(d);
+          const y = valToY(Math.sin((d * Math.PI) / 180));
+          if (d === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = activeFocus === 'sin' ? 2.8 : 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Tangent Curve (clipped cleanly to plot bounds)
+        if (state.showTan) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(padLeft, padTop, plotW, plotH);
+          ctx.clip();
+          ctx.globalAlpha = tanAlpha;
+          ctx.strokeStyle = '#059669';
+          ctx.lineWidth = activeFocus === 'tan' ? 2.5 : 1.75;
+          ctx.beginPath();
+          let started = false;
+          for (let d = 0; d <= 360; d += 1) {
+            const c = Math.cos((d * Math.PI) / 180);
+            if (Math.abs(c) < 0.05) {
+              started = false;
+              continue;
+            }
+            const tv = Math.sin((d * Math.PI) / 180) / c;
+            if (Math.abs(tv) > 2.5) {
+              started = false;
+              continue;
+            }
+            const x = degToX(d);
+            const y = valToY(tv);
+            if (!started) { ctx.moveTo(x, y); started = true; }
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Cotangent Curve (clipped cleanly to plot bounds)
+        if (state.showCot) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(padLeft, padTop, plotW, plotH);
+          ctx.clip();
+          ctx.globalAlpha = cotAlpha;
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = activeFocus === 'cot' ? 2.5 : 1.75;
+          ctx.beginPath();
+          let started = false;
+          for (let d = 0; d <= 360; d += 1) {
+            const sn = Math.sin((d * Math.PI) / 180);
+            if (Math.abs(sn) < 0.05) {
+              started = false;
+              continue;
+            }
+            const cv = Math.cos((d * Math.PI) / 180) / sn;
+            if (Math.abs(cv) > 2.5) {
+              started = false;
+              continue;
+            }
+            const x = degToX(d);
+            const y = valToY(cv);
+            if (!started) { ctx.moveTo(x, y); started = true; }
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Current angle vertical indicator
+        const curDeg = state.angleDeg;
+        const curRad = (curDeg * Math.PI) / 180;
+        const curX = degToX(curDeg);
+        const curCosY = valToY(Math.cos(curRad));
+        const curSinY = valToY(Math.sin(curRad));
+
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(curX, padTop);
+        ctx.lineTo(curX, height - padBottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Cosine point
+        ctx.globalAlpha = cosAlpha;
+        ctx.beginPath();
+        ctx.arc(curX, curCosY, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#2563eb';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Sine point
+        ctx.globalAlpha = sinAlpha;
+        ctx.beginPath();
+        ctx.arc(curX, curSinY, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#e11d48';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Tangent point (if within visible range)
+        if (state.showTan && Math.abs(Math.cos(curRad)) > 1e-4) {
+          const tv = Math.sin(curRad) / Math.cos(curRad);
+          if (Math.abs(tv) <= 1.12) {
+            ctx.globalAlpha = tanAlpha;
+            ctx.beginPath();
+            ctx.arc(curX, valToY(tv), 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#059669';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+          }
+        }
+
+        // Cotangent point (if within visible range)
+        if (state.showCot && Math.abs(Math.sin(curRad)) > 1e-4) {
+          const cv = Math.cos(curRad) / Math.sin(curRad);
+          if (Math.abs(cv) <= 1.12) {
+            ctx.globalAlpha = cotAlpha;
+            ctx.beginPath();
+            ctx.arc(curX, valToY(cv), 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#d97706';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Update Sidebar Readouts & UI State
+      function updateReadouts() {
+        const deg = state.angleDeg;
+        const rad = (deg * Math.PI) / 180;
+        const cosVal = cleanZero(Math.cos(rad));
+        const sinVal = cleanZero(Math.sin(rad));
+        const sp = findSpecialAngle(deg);
+
+        // Slider & angle text
+        angleSlider.value = String(deg);
+        const degText = Number.isInteger(deg) ? `${deg}°` : `${deg.toFixed(1).replace('.', ',')}°`;
+        sliderAngleReadout.textContent = `${degText} · ${formatRadians(deg)}`;
+
+        // Main coordinate readout
+        coordXVal.textContent = formatTR(cosVal, 3);
+        coordYVal.textContent = formatTR(sinVal, 3);
+
+        if (sp) {
+          coordExactRow.classList.remove('opacity-40');
+          coordXExact.textContent = sp.cos;
+          coordYExact.textContent = sp.sin;
+          cosExactEl.textContent = `= ${sp.cos}`;
+          sinExactEl.textContent = `= ${sp.sin}`;
+        } else {
+          coordExactRow.classList.add('opacity-40');
+          coordXExact.textContent = formatTR(cosVal, 2);
+          coordYExact.textContent = formatTR(sinVal, 2);
+          cosExactEl.textContent = '';
+          sinExactEl.textContent = '';
+        }
+
+        // Cosine & Sine cards
+        cosDecimalEl.textContent = formatTR(cosVal, 3);
+        sinDecimalEl.textContent = formatTR(sinVal, 3);
+
+        // Signed bar from center (50%)
+        const cosPct = Math.abs(cosVal) * 50;
+        cosBarEl.style.left = cosVal >= 0 ? '50%' : `${50 - cosPct}%`;
+        cosBarEl.style.width = `${cosPct}%`;
+
+        const sinPct = Math.abs(sinVal) * 50;
+        sinBarEl.style.left = sinVal >= 0 ? '50%' : `${50 - sinPct}%`;
+        sinBarEl.style.width = `${sinPct}%`;
+
+        // Tangent & Cotangent values
+        const tanDefined = Math.abs(cosVal) > 1e-4;
+        const cotDefined = Math.abs(sinVal) > 1e-4;
+
+        if (!tanDefined) {
+          tanDecimalEl.textContent = 'Tanımsız';
+          tanDecimalEl.className = 'text-xl font-bold text-emerald-700 tabular-nums';
+          tanExactEl.textContent = '(cos θ = 0)';
+        } else {
+          const tv = cleanZero(sinVal / cosVal);
+          tanDecimalEl.textContent = Math.abs(tv) > 999 ? (tv > 0 ? '+∞' : '−∞') : formatTR(tv, 3);
+          tanDecimalEl.className = 'text-2xl font-bold text-emerald-700 tabular-nums';
+          tanExactEl.textContent = sp ? `= ${sp.tan}` : '';
+        }
+
+        if (!cotDefined) {
+          cotDecimalEl.textContent = 'Tanımsız';
+          cotDecimalEl.className = 'text-xl font-bold text-amber-700 tabular-nums';
+          cotExactEl.textContent = '(sin θ = 0)';
+        } else {
+          const cv = cleanZero(cosVal / sinVal);
+          cotDecimalEl.textContent = Math.abs(cv) > 999 ? (cv > 0 ? '+∞' : '−∞') : formatTR(cv, 3);
+          cotDecimalEl.className = 'text-2xl font-bold text-amber-700 tabular-nums';
+          cotExactEl.textContent = sp ? `= ${sp.cot}` : '';
+        }
+
+        legendTan.classList.toggle('hidden', !state.showTan);
+        legendCot.classList.toggle('hidden', !state.showCot);
+
+        // Card emphasis styling
+        const activeFocus = state.hoverAxis || state.focus;
+        cardCos.classList.toggle('opacity-45', activeFocus !== 'both' && activeFocus !== 'cos');
+        cardCos.classList.toggle('ring-2', activeFocus === 'cos');
+        cardCos.classList.toggle('ring-blue-400', activeFocus === 'cos');
+
+        cardSin.classList.toggle('opacity-45', activeFocus !== 'both' && activeFocus !== 'sin');
+        cardSin.classList.toggle('ring-2', activeFocus === 'sin');
+        cardSin.classList.toggle('ring-rose-400', activeFocus === 'sin');
+
+        cardTan.classList.toggle('opacity-45', !state.showTan || (activeFocus !== 'both' && activeFocus !== 'tan'));
+        cardTan.classList.toggle('ring-2', state.showTan && activeFocus === 'tan');
+        cardTan.classList.toggle('ring-emerald-400', state.showTan && activeFocus === 'tan');
+
+        cardCot.classList.toggle('opacity-45', !state.showCot || (activeFocus !== 'both' && activeFocus !== 'cot'));
+        cardCot.classList.toggle('ring-2', state.showCot && activeFocus === 'cot');
+        cardCot.classList.toggle('ring-amber-400', state.showCot && activeFocus === 'cot');
+
+        // Quadrant badge & explanation
+        const qInfo = getQuadrantInfo(deg);
+        quadrantBadge.textContent = qInfo.badge;
+        quadrantExplanation.innerHTML = qInfo.html;
+
+        // Pythagorean check
+        const cosSq = cleanZero(cosVal * cosVal);
+        const sinSq = cleanZero(sinVal * sinVal);
+        pythagorasReadout.innerHTML = `(${formatTR(cosVal, 3)})² + (${formatTR(sinVal, 3)})² = <span class="text-blue-700 font-semibold">${formatTR(cosSq, 3)}</span> + <span class="text-rose-700 font-semibold">${formatTR(sinSq, 3)}</span> = <span class="text-violet-800 font-bold">1,000</span>`;
+
+        // Highlight active special angle chip
+        const normDeg = normalizeDeg(deg);
+        const chips = specialAnglesGrid.querySelectorAll('.angle-chip');
+        chips.forEach((chip) => {
+          const cDeg = Number(chip.dataset.deg);
+          const isMatch = Math.abs(normDeg - cDeg) < 0.05;
+          if (isMatch) {
+            chip.className = 'angle-chip flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border border-violet-500 bg-violet-600 text-white shadow-sm';
+            chip.querySelectorAll('span')[1].className = 'text-[10px] text-violet-100 font-medium leading-tight';
+          } else {
+            chip.className = 'angle-chip flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-violet-50 hover:border-violet-300 text-slate-700';
+            chip.querySelectorAll('span')[1].className = 'text-[10px] text-slate-400 font-medium leading-tight';
+          }
+        });
+      }
+
+      function updateFocusButtons() {
+        const buttons = [
+          { el: focusBothBtn, mode: 'both', activeCls: 'bg-white text-slate-900 shadow-sm' },
+          { el: focusCosBtn,  mode: 'cos',  activeCls: 'bg-blue-600 text-white shadow-sm' },
+          { el: focusSinBtn,  mode: 'sin',  activeCls: 'bg-rose-600 text-white shadow-sm' },
+          { el: focusTanBtn,  mode: 'tan',  activeCls: 'bg-emerald-600 text-white shadow-sm' },
+          { el: focusCotBtn,  mode: 'cot',  activeCls: 'bg-amber-600 text-white shadow-sm' },
+        ];
+        buttons.forEach(({ el, mode, activeCls }) => {
+          el.className = `focus-pill px-2.5 py-1.5 text-xs font-semibold rounded-lg ${
+            state.focus === mode ? activeCls : 'text-slate-600 hover:text-slate-900'
+          }`;
+        });
+      }
+
+      function renderAll() {
+        drawUnitCircle();
+        drawWaveGraph();
+        updateReadouts();
+      }
+
+      // Pointer dragging on Unit Circle
+      function updateAngleFromPointer(clientX, clientY) {
+        const rect = circleCanvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const dx = x - circleGeom.cx;
+        const dy = circleGeom.cy - y; // invert y so upward is positive
+
+        if (Math.hypot(dx, dy) < 6) return;
+
+        let deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+        if (deg < 0) deg += 360;
+
+        if (state.snapSpecial) {
+          for (const sp of SPECIAL_ANGLES) {
+            const diff = Math.min(Math.abs(deg - sp.deg), 360 - Math.abs(deg - sp.deg));
+            if (diff <= 3.2) {
+              deg = sp.deg;
+              break;
+            }
+          }
+        } else {
+          deg = Math.round(deg * 2) / 2;
+        }
+
+        state.angleDeg = deg;
+        renderAll();
+      }
+
+      circleCanvas.addEventListener('pointerdown', (e) => {
+        stopAnimation();
+        state.isDragging = true;
+        circleCanvas.setPointerCapture(e.pointerId);
+        updateAngleFromPointer(e.clientX, e.clientY);
+      });
+
+      circleCanvas.addEventListener('pointermove', (e) => {
+        if (!state.isDragging) return;
+        updateAngleFromPointer(e.clientX, e.clientY);
+      });
+
+      function endDrag(e) {
+        if (!state.isDragging) return;
+        state.isDragging = false;
+        try {
+          circleCanvas.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+        renderAll();
+      }
+      circleCanvas.addEventListener('pointerup', endDrag);
+      circleCanvas.addEventListener('pointercancel', endDrag);
+
+      // Clicking/dragging on wave canvas scrubs angle
+      let waveDragging = false;
+      function updateAngleFromWave(clientX) {
+        const rect = waveCanvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const plotW = waveGeom.width - waveGeom.padLeft - waveGeom.padRight;
+        const t = Math.max(0, Math.min(1, (x - waveGeom.padLeft) / plotW));
+        state.angleDeg = Math.round(t * 360 * 2) / 2;
+        renderAll();
+      }
+
+      waveCanvas.addEventListener('pointerdown', (e) => {
+        stopAnimation();
+        waveDragging = true;
+        waveCanvas.setPointerCapture(e.pointerId);
+        updateAngleFromWave(e.clientX);
+      });
+      waveCanvas.addEventListener('pointermove', (e) => {
+        if (!waveDragging) return;
+        updateAngleFromWave(e.clientX);
+      });
+      waveCanvas.addEventListener('pointerup', (e) => {
+        waveDragging = false;
+        try { waveCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      });
+      waveCanvas.addEventListener('pointercancel', () => { waveDragging = false; });
+
+      // Slider input
+      angleSlider.addEventListener('input', (e) => {
+        stopAnimation();
+        state.angleDeg = parseFloat(e.target.value);
+        renderAll();
+      });
+
+      // Focus pills
+      focusBothBtn.addEventListener('click', () => {
+        state.focus = 'both';
+        updateFocusButtons();
+        renderAll();
+      });
+      focusCosBtn.addEventListener('click', () => {
+        state.focus = 'cos';
+        updateFocusButtons();
+        renderAll();
+      });
+      focusSinBtn.addEventListener('click', () => {
+        state.focus = 'sin';
+        updateFocusButtons();
+        renderAll();
+      });
+      focusTanBtn.addEventListener('click', () => {
+        if (!state.showTan) {
+          state.showTan = true;
+          toggleTan.checked = true;
+        }
+        state.focus = 'tan';
+        updateFocusButtons();
+        renderAll();
+      });
+      focusCotBtn.addEventListener('click', () => {
+        if (!state.showCot) {
+          state.showCot = true;
+          toggleCot.checked = true;
+        }
+        state.focus = 'cot';
+        updateFocusButtons();
+        renderAll();
+      });
+
+      // Hover & click on Cosine/Sine cards to highlight projections
+      cardCos.addEventListener('mouseenter', () => {
+        state.hoverAxis = 'cos';
+        renderAll();
+      });
+      cardCos.addEventListener('mouseleave', () => {
+        state.hoverAxis = null;
+        renderAll();
+      });
+      cardCos.addEventListener('click', () => {
+        state.focus = state.focus === 'cos' ? 'both' : 'cos';
+        updateFocusButtons();
+        renderAll();
+      });
+
+      cardSin.addEventListener('mouseenter', () => {
+        state.hoverAxis = 'sin';
+        renderAll();
+      });
+      cardSin.addEventListener('mouseleave', () => {
+        state.hoverAxis = null;
+        renderAll();
+      });
+      cardSin.addEventListener('click', () => {
+        state.focus = state.focus === 'sin' ? 'both' : 'sin';
+        updateFocusButtons();
+        renderAll();
+      });
+
+      // Hover & click on Tangent/Cotangent cards
+      cardTan.addEventListener('mouseenter', () => {
+        if (state.showTan) {
+          state.hoverAxis = 'tan';
+          renderAll();
+        }
+      });
+      cardTan.addEventListener('mouseleave', () => {
+        state.hoverAxis = null;
+        renderAll();
+      });
+      cardTan.addEventListener('click', () => {
+        if (!state.showTan) {
+          state.showTan = true;
+          toggleTan.checked = true;
+          state.focus = 'tan';
+        } else {
+          state.focus = state.focus === 'tan' ? 'both' : 'tan';
+        }
+        updateFocusButtons();
+        renderAll();
+      });
+
+      cardCot.addEventListener('mouseenter', () => {
+        if (state.showCot) {
+          state.hoverAxis = 'cot';
+          renderAll();
+        }
+      });
+      cardCot.addEventListener('mouseleave', () => {
+        state.hoverAxis = null;
+        renderAll();
+      });
+      cardCot.addEventListener('click', () => {
+        if (!state.showCot) {
+          state.showCot = true;
+          toggleCot.checked = true;
+          state.focus = 'cot';
+        } else {
+          state.focus = state.focus === 'cot' ? 'both' : 'cot';
+        }
+        updateFocusButtons();
+        renderAll();
+      });
+
+      // Display toggles
+      toggleTan.addEventListener('change', (e) => {
+        state.showTan = e.target.checked;
+        if (!state.showTan && state.focus === 'tan') {
+          state.focus = 'both';
+          updateFocusButtons();
+        }
+        renderAll();
+      });
+      toggleCot.addEventListener('change', (e) => {
+        state.showCot = e.target.checked;
+        if (!state.showCot && state.focus === 'cot') {
+          state.focus = 'both';
+          updateFocusButtons();
+        }
+        renderAll();
+      });
+      toggleTriangle.addEventListener('change', (e) => {
+        state.showTriangle = e.target.checked;
+        renderAll();
+      });
+      toggleSnap.addEventListener('change', (e) => {
+        state.snapSpecial = e.target.checked;
+      });
+      toggleGrid.addEventListener('change', (e) => {
+        state.showGrid = e.target.checked;
+        renderAll();
+      });
+
+      // Animation Loop
+      function stopAnimation() {
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        state.isPlaying = false;
+        state.lastTimestamp = null;
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        playLabel.textContent = 'Oynat';
+      }
+
+      function startAnimation() {
+        if (state.rafId !== null) cancelAnimationFrame(state.rafId);
+        state.isPlaying = true;
+        state.lastTimestamp = null;
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        playLabel.textContent = 'Duraklat';
+
+        const step = (ts) => {
+          if (!state.isPlaying) return;
+          if (state.lastTimestamp !== null) {
+            const dt = (ts - state.lastTimestamp) / 1000;
+            const degPerSec = 36 * state.speed;
+            state.angleDeg = (state.angleDeg + degPerSec * dt) % 360;
+            renderAll();
+          }
+          state.lastTimestamp = ts;
+          state.rafId = requestAnimationFrame(step);
+        };
+        state.rafId = requestAnimationFrame(step);
+      }
+
+      btnPlay.addEventListener('click', () => {
+        if (state.isPlaying) stopAnimation();
+        else startAnimation();
+      });
+
+      // Speed controls
+      speedButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.speed = parseFloat(btn.dataset.speed);
+          speedButtons.forEach((b) => {
+            const active = b === btn;
+            b.className = `speed-btn px-2 py-1.5 rounded-lg text-xs font-semibold transition ${
+              active ? 'bg-violet-100 text-violet-800' : 'text-slate-600 hover:bg-slate-200/70'
+            }`;
+          });
+        });
+      });
+
+      // Keyboard controls
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (state.isPlaying) stopAnimation();
+          else startAnimation();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          stopAnimation();
+          const step = e.shiftKey ? 15 : 1;
+          state.angleDeg = normalizeDeg(Math.round(state.angleDeg) + step);
+          renderAll();
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          stopAnimation();
+          const step = e.shiftKey ? 15 : 1;
+          state.angleDeg = normalizeDeg(Math.round(state.angleDeg) - step);
+          renderAll();
+        }
+      });
+
+      // Init
+      initSpecialAngles();
+      updateFocusButtons();
+      resizeCanvases();
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => resizeCanvases());
+        ro.observe(circleContainer);
+        ro.observe(waveContainer);
+      } else {
+        window.addEventListener('resize', resizeCanvases);
+      }
+    })();
+  </script>
+</body>
+</html>
